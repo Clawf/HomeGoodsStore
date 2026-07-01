@@ -1,40 +1,43 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — "Maison", an Addit-inspired look: crisp white surfaces, a
- * single confident teal accent, cool-gray lines, generous calm. Declared in
- * @theme so they become first-class Tailwind utilities (bg-accent, text-ink,
- * border-line, rounded-card, shadow-lift, …).
+ * Design tokens — "Home Goods Store" warm-neutral system (from the Claude Design
+ * spec). Bone canvas, ink text, a single confident Sage accent, IBM Plex Mono
+ * for labels/eyebrows/brand. Declared in @theme so they become Tailwind
+ * utilities (bg-surface, text-ink, border-line, rounded-card, shadow-md, …).
  */
 @theme {
-  --color-bg: #ffffff;
-  --color-surface: #f7f9fb;
-  --color-surface-2: #eef1f6;
-  --color-ink: #16191f;
-  --color-muted: #58616e;
-  --color-faint: #97a0ac;
-  --color-line: #e8eaef;
-  --color-line-strong: #d7dbe2;
+  --color-bg: #f7f4ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #faf8f3;
+  --color-ink: #282621;
+  --color-muted: #8b857a;
+  --color-muted-2: #a9a396;
+  --color-line: #e9e4db;
+  --color-line-2: #ded8cd;
 
-  --color-accent: #0f9d95;
-  --color-accent-hover: #0b827b;
-  --color-accent-ink: #0a6a64;
-  --color-accent-soft: #e6f5f3;
+  --color-accent: #5f7257; /* Sage — the design's default accent */
+  --color-accent-hover: #4c5c46;
+  --color-accent-tint: #ebefe6;
+  --color-hl: #e3ecd6; /* matched-term highlight */
 
-  --color-star: #f4a627;
-  --color-success: #16a34a;
-  --color-success-soft: #e7f6ec;
+  --color-star: #282621; /* filled star = ink */
+  --color-star-empty: #d6d0c5;
 
-  --color-mark: #fdeac6;
-  --color-mark-ink: #7a5712;
+  --font-sans: var(--font-hanken), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 14px;
 
-  --radius-card: 1rem;
+  --shadow-sm: 0 1px 2px rgba(40, 38, 33, 0.05);
+  --shadow-md: 0 8px 24px -12px rgba(40, 38, 33, 0.18);
+  --shadow-lg: 0 22px 55px -22px rgba(40, 38, 33, 0.32);
+  --shadow-card: 0 1px 2px rgba(40, 38, 33, 0.05);
+  --shadow-card-hover: 0 8px 24px -12px rgba(40, 38, 33, 0.18);
 
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-lift: 0 14px 34px -14px rgba(16, 24, 40, 0.22), 0 6px 14px -8px rgba(16, 24, 40, 0.12);
-  --shadow-pop: 0 12px 40px -8px rgba(16, 24, 40, 0.18);
+  /* Height of the sticky header (measured at runtime by Header), so the filter
+     bar can stick flush beneath it. This is just the pre-hydration fallback. */
+  --header-h: 71px;
 }
 
 :root {
@@ -55,19 +58,21 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background: var(--color-hl);
+  color: var(--color-ink);
 }
 
-/* Marked search terms in results. */
+/* Matched search terms, everywhere they surface (titles + typeahead). */
 mark {
-  background: var(--color-mark);
-  color: var(--color-mark-ink);
+  background: var(--color-hl);
+  color: var(--color-ink);
   border-radius: 3px;
-  padding: 0 1px;
+  padding: 0 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* Horizontal rails without a visible scrollbar. */
+/* Thin, warm scrollbar for horizontal rails. */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -75,19 +80,50 @@ mark {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+.rail-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.rail-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border-radius: 9px;
+}
+.rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
 
 /* A designed focus ring for keyboard users only. */
 .focus-ring:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-accent);
-  border-radius: 0.65rem;
+  border-radius: 0.6rem;
 }
 
-/* Entrance + loading motion. */
+@keyframes track-bar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(520%);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -103,8 +139,11 @@ mark {
   }
 }
 @keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
   100% {
-    transform: translateX(100%);
+    background-position: -200% 0;
   }
 }
 
@@ -112,21 +151,30 @@ mark {
   animation: fade-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-fade-in {
-  animation: fade-in 0.3s ease both;
+  animation: fade-in 0.28s ease both;
+}
+.animate-spin-fast {
+  animation: spin 0.7s linear infinite;
+}
+.animate-pulse-dot {
+  animation: pulse-dot 0.9s ease-in-out infinite;
+}
+.animate-track-bar {
+  animation: track-bar 1.05s ease-in-out infinite;
 }
 
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-surface-2);
+.skeleton-shim {
+  background: linear-gradient(100deg, #efebe2 30%, #f6f3ec 50%, #efebe2 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
 }
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  animation: shimmer 1.5s infinite;
+
+/* The design's warm diagonal-weave motif, used behind placeholder tiles. */
+.weave-bg {
+  background: repeating-linear-gradient(135deg, #efebe2, #efebe2 11px, #eae5db 11px, #eae5db 22px);
+}
+.weave-bg-sm {
+  background: repeating-linear-gradient(135deg, #eeeae1, #eeeae1 5px, #eae5db 5px, #eae5db 10px);
 }
 
 @media (prefers-reduced-motion: reduce) {

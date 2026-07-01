@@ -1,23 +1,20 @@
 /** Shimmer placeholders shown while the catalog loads, matching the card grid. */
-export function GridSkeleton({ count = 15 }: { count?: number }) {
+export function GridSkeleton({ count = 10 }: { count?: number }) {
   return (
-    <ul
-      className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+    <div
+      className="grid gap-[26px] [grid-template-columns:repeat(auto-fill,minmax(236px,1fr))]"
       aria-hidden="true"
     >
       {Array.from({ length: count }).map((_, index) => (
-        <li key={index} className="overflow-hidden rounded-card border border-line bg-bg">
-          <div className="skeleton aspect-[4/5] w-full" />
-          <div className="flex flex-col gap-2 p-4">
-            <div className="skeleton h-3.5 w-4/5 rounded" />
-            <div className="skeleton h-3 w-2/5 rounded" />
-            <div className="mt-2 flex items-center justify-between">
-              <div className="skeleton h-4 w-14 rounded" />
-              <div className="skeleton h-3 w-10 rounded" />
-            </div>
+        <div key={index} className="overflow-hidden rounded-card border border-line bg-surface">
+          <div className="skeleton-shim aspect-[4/5] w-full" />
+          <div className="px-4 pb-[18px] pt-[15px]">
+            <div className="mb-[11px] h-[9px] w-2/5 rounded bg-[#ebe6dc]" />
+            <div className="mb-[15px] h-3 w-4/5 rounded bg-[#ebe6dc]" />
+            <div className="h-[13px] w-1/3 rounded bg-[#ebe6dc]" />
           </div>
-        </li>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }

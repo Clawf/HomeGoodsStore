@@ -61,6 +61,9 @@ export function parseReleaseTime(value: unknown): number {
   return Number.isNaN(time) ? 0 : time;
 }
 
+/** Items released within this window get a "New" badge. */
+export const NEW_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
+
 /** The material named in the title, or null if (unexpectedly) absent. */
 function extractMaterial(titleWords: string[]): string | null {
   for (const material of MATERIALS) {
@@ -84,7 +87,7 @@ function extractStyle(titleWords: string[]): string | null {
  * that are not arrays, non-boolean stock flags, and null everything are all
  * tolerated.
  */
-export function prepareProduct(raw: RawProduct): Product {
+export function prepareProduct(raw: RawProduct, now: number): Product {
   const normTitle = normalizeText(raw.title);
   const titleWords = normTitle.split(' ').filter(Boolean);
 
@@ -98,6 +101,8 @@ export function prepareProduct(raw: RawProduct): Product {
   const normCategory = normalizeText(raw.category);
   const normTags = tags.map(normalizeText).filter(Boolean);
   const normDescription = normalizeText(raw.description);
+
+  const releasedAtTime = parseReleaseTime(raw.releasedAt);
 
   const searchBlob = [
     normTitle,
@@ -125,7 +130,8 @@ export function prepareProduct(raw: RawProduct): Product {
     reviews: typeof raw.reviews === 'number' && Number.isFinite(raw.reviews) ? raw.reviews : 0,
     inStock: Boolean(raw.inStock),
     releasedAt: typeof raw.releasedAt === 'string' ? raw.releasedAt : '',
-    releasedAtTime: parseReleaseTime(raw.releasedAt),
+    releasedAtTime,
+    isNew: releasedAtTime > now - NEW_WINDOW_MS,
     image: typeof raw.image === 'string' && raw.image.length > 0 ? raw.image : null,
     imageWidth: typeof raw.imageWidth === 'number' ? raw.imageWidth : null,
     imageHeight: typeof raw.imageHeight === 'number' ? raw.imageHeight : null,

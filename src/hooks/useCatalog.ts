@@ -38,7 +38,10 @@ export function useCatalog(): CatalogState & { facets: Facets } {
           throw new Error(`Failed to load catalog (${response.status})`);
         }
         const raw: RawProduct[] = await response.json();
-        const products = raw.map(prepareProduct);
+        // Capture "now" once here (in an effect, not during render) so newness
+        // is stable for the session and normalize.ts stays pure/testable.
+        const now = Date.now();
+        const products = raw.map((item) => prepareProduct(item, now));
         if (!cancelled) {
           setState({ status: 'ready', products, error: null });
         }

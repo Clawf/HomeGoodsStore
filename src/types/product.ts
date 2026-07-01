@@ -59,6 +59,8 @@ export interface Product {
   releasedAt: string;
   /** Epoch ms for sorting; falls back to 0 for unparseable dates. */
   releasedAtTime: number;
+  /** Released within the recent window (computed once at load, not during render). */
+  isNew: boolean;
 
   image: string | null;
   imageWidth: number | null;

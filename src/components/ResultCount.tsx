@@ -2,29 +2,52 @@ import { formatCount, pluralize } from '@/lib/format';
 import type { SpellingCorrection } from '@/lib/search';
 
 interface ResultCountProps {
-  total: number;
+  resultCount: number;
   catalogTotal: number;
+  query: string;
   corrections: SpellingCorrection[];
+  updating: boolean;
   wishlistMode: boolean;
 }
 
-/** "Showing 128 of 4,000 items", plus a note when a typo was auto-corrected. */
-export function ResultCount({ total, catalogTotal, corrections, wishlistMode }: ResultCountProps) {
-  const primary = wishlistMode
-    ? `${formatCount(total)} saved ${pluralize(total, 'item')}`
-    : total === catalogTotal
-      ? `Showing all ${formatCount(catalogTotal)} ${pluralize(catalogTotal, 'item')}`
-      : `Showing ${formatCount(total)} of ${formatCount(catalogTotal)} ${pluralize(catalogTotal, 'item')}`;
+/** Result count with the design's live "updating" affordance and a typo-correction note. */
+export function ResultCount({ resultCount, catalogTotal, query, corrections, updating, wishlistMode }: ResultCountProps) {
+  if (updating) {
+    return (
+      <span className="inline-flex items-center gap-2 text-[14px] text-muted">
+        <span className="animate-pulse-dot h-[7px] w-[7px] rounded-full bg-accent" />
+        Updating results…
+      </span>
+    );
+  }
+
+  const trimmed = query.trim();
 
   return (
-    <div className="text-[14px] text-muted">
-      <span className="font-medium text-ink">{primary}</span>
-      {corrections.length > 0 && (
-        <span className="ml-2 text-[13px] text-faint">
-          Showing results for{' '}
-          <span className="font-medium text-accent-ink">{corrections.map((c) => c.to).join(', ')}</span>
-        </span>
+    <span className="text-[14px] text-muted">
+      {wishlistMode ? (
+        <>
+          <b className="font-bold text-ink">{formatCount(resultCount)}</b> saved {pluralize(resultCount, 'item')}
+        </>
+      ) : resultCount === catalogTotal ? (
+        <>
+          <b className="font-bold text-ink">{formatCount(catalogTotal)}</b> {pluralize(catalogTotal, 'result')}
+        </>
+      ) : (
+        <>
+          <b className="font-bold text-ink">{formatCount(resultCount)}</b> of {formatCount(catalogTotal)}{' '}
+          {pluralize(resultCount, 'result')}
+        </>
       )}
-    </div>
+      {trimmed && (
+        <>
+          {' '}
+          for “<span className="text-ink">{trimmed}</span>”
+        </>
+      )}
+      {corrections.length > 0 && (
+        <span className="text-muted-2"> · showing {corrections.map((c) => c.to).join(', ')}</span>
+      )}
+    </span>
   );
 }

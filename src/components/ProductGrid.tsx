@@ -51,7 +51,7 @@ export function ProductGrid({
 
   return (
     <div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <ul className="grid gap-[26px] [grid-template-columns:repeat(auto-fill,minmax(236px,1fr))]">
         {items.map((product) => (
           <li key={product.id}>
             <ProductCard
@@ -64,24 +64,24 @@ export function ProductGrid({
         ))}
       </ul>
 
-      <div ref={sentinelRef} className="mt-10 flex flex-col items-center gap-3 pb-4">
+      <div ref={sentinelRef} className="mt-11 flex flex-col items-center gap-3 pb-2">
         {hasMore ? (
           <>
-            <p className="text-[13.5px] text-faint">
+            <p className="font-mono text-[11px] uppercase tracking-[0.13em] text-muted-2">
               Showing {formatCount(shownCount)} of {formatCount(totalCount)}
             </p>
             <button
               type="button"
               onClick={onLoadMore}
-              className="focus-ring rounded-full border border-line-strong bg-bg px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent-ink"
+              className="focus-ring rounded-full border border-line-2 bg-surface px-6 py-2.5 text-[13.5px] font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
             >
               Load more
             </button>
           </>
         ) : (
           totalCount > 0 && (
-            <p className="text-[13.5px] text-faint">
-              {totalCount > shownCount ? '' : `You've reached the end — all ${formatCount(totalCount)} shown`}
+            <p className="font-mono text-[11px] uppercase tracking-[0.13em] text-muted-2">
+              You&rsquo;ve reached the end — {formatCount(totalCount)} shown
             </p>
           )
         )}

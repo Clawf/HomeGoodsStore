@@ -10,17 +10,18 @@ interface MaterialRailProps {
 }
 
 /**
- * The hero facet. Material is the way people actually shop for home goods, and
- * it's latent in every title ("Brushed **Rattan** Crate"), so we surface it as a
- * prominent, multi-select chip rail rather than burying it in a dropdown.
+ * The material facet — the latent taxonomy in the data ("Brushed **Rattan**
+ * Crate"). The design doesn't include a material rail, so it's added here in the
+ * design's chip language (mono eyebrow, warm pills) as a multi-select rail above
+ * the grid, keeping this hard-won facet first-class.
  */
 export function MaterialRail({ materials, selected, onToggle }: MaterialRailProps) {
   if (materials.length === 0) return null;
 
   return (
-    <section aria-label="Shop by material" className="flex flex-col gap-2.5">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">Shop by material</h2>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
+    <section aria-label="Shop by material" className="flex flex-col gap-3">
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Shop by material</h2>
+      <div className="rail-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {materials.map(({ name, count }) => {
           const isActive = selected.includes(name);
           return (
@@ -29,14 +30,14 @@ export function MaterialRail({ materials, selected, onToggle }: MaterialRailProp
               type="button"
               onClick={() => onToggle(name)}
               aria-pressed={isActive}
-              className={`focus-ring group flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-colors ${
+              className={`focus-ring flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13.5px] transition-colors ${
                 isActive
-                  ? 'border-accent bg-accent text-white'
-                  : 'border-line-strong bg-bg text-muted hover:border-faint hover:text-ink'
+                  ? 'border-accent bg-accent font-semibold text-white'
+                  : 'border-line-2 bg-surface font-medium text-ink hover:border-muted-2'
               }`}
             >
               <span>{toTitleCase(name)}</span>
-              <span className={`text-[11.5px] tabular-nums ${isActive ? 'text-white/70' : 'text-faint'}`}>
+              <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-white/70' : 'text-muted-2'}`}>
                 {formatCount(count)}
               </span>
             </button>

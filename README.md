@@ -1,4 +1,4 @@
-# Maison — home goods discovery
+# Home Goods Store — discovery
 
 A product‑discovery page for a ~4,000‑item home‑goods catalog. The brief put
 search first, graceful handling of deliberately‑messy data second, and a clean,
@@ -6,6 +6,11 @@ premium UI third — so that's the order I optimized for.
 
 Built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4**,
 with **zero runtime search/UI dependencies** (the search engine is hand‑rolled).
+
+The visual identity is applied from a provided **Claude Design** spec (warm‑neutral
+palette, Hanken Grotesk + IBM Plex Mono, four card states, hero search with a live
+typeahead) as a presentation layer over the working logic below — the search engine,
+messy‑data handling, and facets are unchanged from how they behave underneath.
 
 ---
 
@@ -36,13 +41,17 @@ npx tsc --noEmit     # typecheck
   title + brand + category + tags + description, with field‑weighted ranking,
   **light fuzzy typo tolerance**, **natural‑language price intent**
   (`oak under $300`), and matched‑term highlighting.
-- **Browse & filter:** a slim category bar, a prominent **material** facet
-  (the latent taxonomy in the data), a price‑range control, and an in‑stock
-  toggle — all composable, with removable active‑filter chips.
-- **Sort:** best match (default), price ↑/↓, top rated (unrated last), most
-  reviewed, newest.
-- **Result count** (“Showing 128 of 4,000 items”), a warm **empty state** with
-  suggested searches, and a **wishlist** view.
+- **A hero search with a live typeahead** — on empty focus it shows popular
+  searches + categories; while typing it shows ranked product matches (real
+  thumbnails, highlighted terms, brand, price) plus matching categories, all
+  driven by the same in‑memory engine.
+- **Browse & filter:** the category chip bar, a prominent **material** facet
+  (the latent taxonomy in the data), a **price‑preset** menu, and an in‑stock
+  toggle. Natural‑language price shows as a removable chip.
+- **Sort:** relevance (default), price ↑/↓, top rated (unrated last), most
+  reviewed, newest — in a keyboard‑accessible dropdown.
+- **Result count** (“128 of 4,000 results for …”) with a live "updating" state,
+  a warm **empty state** with suggested searches, and a **wishlist** view.
 - **A DOM‑capped grid** (48 cards at a time, infinite‑scroll + “Load more”) so
   4,000 items never all render at once, plus a shimmer loading state.
 
@@ -57,7 +66,7 @@ in there, and where it's handled:
 | --- | --- | --- | --- |
 | `price` as number, comma‑string (`"1,081.43"`), `null`, or `0` | 141 strings / 164 null / 14 zero | `cleanPrice` parses commas, treats `null`/`0`/negatives as unknown → **“Price on request”**, never `NaN`. Unknown prices **sink** in price sorts and fail price filters (can't be verified). | [`lib/normalize.ts`](src/lib/normalize.ts) |
 | `rating` null with `reviews: 0` | 205 null | Renders **“No reviews yet”**, never “0 stars”; sorts **last** in Top‑rated (`rating ?? -1`) and never floats to the top of the quality‑aware default. | [`RatingInline`](src/components/RatingInline.tsx), [`localSearchEngine.ts`](src/lib/search/localSearchEngine.ts) |
-| `image` null, or a URL on a host that 404s | 183 null + 168 bad host (~9%) | A **designed placeholder tile** — a line icon picked from the product type + the material name in small caps — on the *same fixed‑aspect footprint*, via a real `<img onError>` fallback. The grid never shifts or shows a broken image. | [`ProductImage`](src/components/ProductImage.tsx), [`PlaceholderTile`](src/components/PlaceholderTile.tsx) |
+| `image` null, or a URL on a host that 404s | 183 null + 168 bad host (~9%) | The design's **"No image" tile** (a muted block with an image‑slash glyph) on the *same 4:5 footprint*, via a real `<img onError>` fallback. The grid never shifts or shows a broken image. | [`ProductImage`](src/components/ProductImage.tsx), [`PlaceholderTile`](src/components/PlaceholderTile.tsx) |
 | Wildly varying aspect ratios (500×320, 300×400, 360×480…) | — | Fixed **4 : 5** image container with `object-fit: cover`, so the grid stays uniform and intentional. | [`ProductCard`](src/components/ProductCard.tsx) |
 | Stray casing / whitespace (`"  VINTAGE OAK BIN "`) | 58 titles | `toTitleCase` trims, collapses, and re‑cases for **display**; search normalizes to lowercase separately, so matching stays case‑insensitive. | [`lib/normalize.ts`](src/lib/normalize.ts) |
 | Sparse, inconsistent tags | 83 unique, 2–4 each | Search looks across **all** fields, not just the title; ranking weights title > tag/material > brand/category > description. | [`localSearchEngine.ts`](src/lib/search/localSearchEngine.ts) |
@@ -129,19 +138,27 @@ results feel instant.
 
 ## UI / UX
 
-Design direction: **Addit‑inspired** — crisp white surfaces, a single confident
-teal accent, cool‑gray hairlines, generous whitespace, rounded image‑forward cards.
-Type is **Plus Jakarta Sans** (a modern geometric sans, loaded via `next/font`).
-Tokens live in `@theme` in [`globals.css`](src/app/globals.css).
+Design direction (from the provided Claude Design spec): a **warm‑neutral** system
+— bone canvas, ink text, cool sand hairlines — with a single confident **Sage**
+accent (the spec's default; it sits calmly under the varied product photography).
+Type pairs **Hanken Grotesk** (display/UI/body) with **IBM Plex Mono** (labels,
+eyebrows, brand), both via `next/font`. The full token set lives in `@theme` in
+[`globals.css`](src/app/globals.css).
 
-- **Responsive** 2→5 column grid; the header, filters, and rails reflow and scroll
-  cleanly down to ~360 px.
+- **Editorial hero search** with a live typeahead; a **fluid auto‑fill 4:5 card
+  grid**; a sticky header + sticky filter bar (the bar pins flush beneath the
+  header, whose height is measured at runtime into `--header-h`).
+- **Four card states**, exactly as specified: normal, no‑image fallback,
+  new/unrated, and out‑of‑stock (a soft scrim + a quiet pill, never alarming).
+- **Responsive** down to ~360 px; header, filters, rails, and controls reflow and
+  scroll cleanly.
 - **Accessible:** semantic landmarks, `aria-label`s on icon buttons, a designed
-  `:focus-visible` ring, `role="switch"`/`aria-pressed` on toggles, real native
-  `<select>`s styled to match, and `prefers-reduced-motion` respected.
-- **Micro‑interactions:** card hover lift + slow image zoom, results fade in,
-  shimmer skeleton while the catalog loads — all disabled under reduced motion.
-- **Status pills** (Sold out / New / Top rated) are used sparingly, one per card.
+  `:focus-visible` ring, `role="switch"`/`aria-pressed` toggles, a `combobox`
+  search + `listbox` suggestions, keyboard‑navigable `menu` dropdowns (Escape /
+  arrows / outside‑click), and `prefers-reduced-motion` respected.
+- **Micro‑interactions:** card hover lift + slow image zoom, a slim progress bar +
+  field spinner while results update, shimmer skeletons on load — all disabled
+  under reduced motion.
 
 ---
 

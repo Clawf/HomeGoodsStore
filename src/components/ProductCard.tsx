@@ -4,29 +4,7 @@ import type { Product } from '@/types/product';
 import { HeartIcon } from './icons';
 import { Highlight } from './Highlight';
 import { ProductImage } from './ProductImage';
-import { RatingInline } from './RatingInline';
-
-const DAY_MS = 86_400_000;
-const NEW_WINDOW_DAYS = 90;
-const TOP_RATED_MIN_RATING = 4.7;
-const TOP_RATED_MIN_REVIEWS = 150;
-
-type Pill = { label: string; className: string } | null;
-
-/** At most one status pill, by priority: sold out → new → top rated. */
-function getStatusPill(product: Product): Pill {
-  if (!product.inStock) {
-    return { label: 'Sold out', className: 'bg-white/95 text-muted ring-1 ring-line' };
-  }
-  const isNew = product.releasedAtTime > Date.now() - NEW_WINDOW_DAYS * DAY_MS;
-  if (isNew) {
-    return { label: 'New', className: 'bg-accent text-white' };
-  }
-  if (product.rating != null && product.rating >= TOP_RATED_MIN_RATING && product.reviews >= TOP_RATED_MIN_REVIEWS) {
-    return { label: 'Top rated', className: 'bg-white/95 text-accent-ink ring-1 ring-accent-soft' };
-  }
-  return null;
-}
+import { StarRating } from './StarRating';
 
 interface ProductCardProps {
   product: Product;
@@ -36,22 +14,27 @@ interface ProductCardProps {
 }
 
 function ProductCardImpl({ product, tokens, wished, onToggleWish }: ProductCardProps) {
-  const pill = getStatusPill(product);
   const outOfStock = !product.inStock;
+  const isNew = product.inStock && product.isNew;
 
   return (
-    <article className="group animate-fade-in-up flex flex-col overflow-hidden rounded-card border border-line bg-bg shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-line-strong hover:shadow-lift">
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
-        <div className={outOfStock ? 'h-full w-full opacity-70 grayscale' : 'h-full w-full'}>
-          <ProductImage product={product} />
-        </div>
+    <article className="group animate-fade-in-up relative cursor-pointer overflow-hidden rounded-card border border-line bg-surface shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[3px] hover:border-line-2 hover:shadow-card-hover">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
+        <ProductImage product={product} />
 
-        {pill && (
-          <span
-            className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${pill.className}`}
-          >
-            {pill.label}
+        {isNew && (
+          <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] text-white">
+            New
           </span>
+        )}
+
+        {outOfStock && (
+          <>
+            <div className="absolute inset-0 bg-[rgba(250,248,243,0.5)]" />
+            <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(40,38,33,0.82)] px-[11px] py-[5px] text-[11.5px] font-medium tracking-[0.01em] text-white">
+              Out of stock
+            </span>
+          </>
         )}
 
         <button
@@ -59,29 +42,26 @@ function ProductCardImpl({ product, tokens, wished, onToggleWish }: ProductCardP
           onClick={() => onToggleWish(product.id)}
           aria-pressed={wished}
           aria-label={wished ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-          className="focus-ring absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink shadow-card backdrop-blur transition-colors hover:bg-white"
+          className="focus-ring absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-surface/85 text-ink shadow-sm backdrop-blur transition-colors hover:bg-surface"
         >
-          <HeartIcon size={18} filled={wished} className={wished ? 'text-accent' : 'text-muted'} />
+          <HeartIcon size={17} filled={wished} className={wished ? 'text-accent' : 'text-muted'} />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-[14.5px] font-semibold leading-snug text-ink">
+      <div className="px-4 pb-[17px] pt-[15px]">
+        <div className="mb-[7px] font-mono text-[10.5px] uppercase tracking-[0.11em] text-muted">{product.brand}</div>
+        <h3 className="mb-[13px] min-h-[40px] text-[15.5px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink">
           <Highlight text={product.title} tokens={tokens} />
         </h3>
-        <p className="mt-1 text-[12.5px] text-faint">
-          {product.brand}
-          {product.category && <span className="px-1.5 opacity-60">·</span>}
-          {product.category}
-        </p>
-
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="flex items-center justify-between gap-2">
           {product.price != null ? (
-            <span className="whitespace-nowrap text-[15px] font-semibold text-ink">{formatPrice(product.price)}</span>
+            <span className="whitespace-nowrap text-[16px] font-bold tracking-[-0.015em] text-ink">
+              {formatPrice(product.price)}
+            </span>
           ) : (
-            <span className="whitespace-nowrap text-[13px] italic text-faint">Price on request</span>
+            <span className="whitespace-nowrap text-[13px] italic text-muted-2">Price on request</span>
           )}
-          <RatingInline product={product} />
+          <StarRating product={product} />
         </div>
       </div>
     </article>

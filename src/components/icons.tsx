@@ -1,86 +1,42 @@
-import type { ReactNode, SVGProps } from 'react';
+import type { SVGProps } from 'react';
 
 /**
- * A small, consistent line-icon set (24x24, currentColor, round joins) plus the
- * product-type icons used by the placeholder tile. Keeping them inline avoids an
- * icon dependency and lets them inherit color/size from context.
+ * Line-icon set matching the design (24x24, currentColor, round joins). Inline
+ * so they inherit color/size from context and add no dependency.
  */
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function Svg({ size = 20, children, ...props }: IconProps & { children: ReactNode }) {
+export function SearchIcon({ size = 20, ...props }: IconProps) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      {children}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function SearchIcon(props: IconProps) {
+export function ChevronDownIcon({ size = 15, ...props }: IconProps) {
   return (
-    <Svg {...props}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M21 21l-4.3-4.3" />
-    </Svg>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path d="M6 9.5l6 6 6-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-export function CloseIcon(props: IconProps) {
+export function CloseIcon({ size = 18, ...props }: IconProps) {
   return (
-    <Svg {...props}>
-      <path d="M18 6L6 18M6 6l12 12" />
-    </Svg>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
   );
 }
 
-export function ChevronDownIcon(props: IconProps) {
+export function UserIcon({ size = 21, ...props }: IconProps) {
   return (
-    <Svg {...props}>
-      <path d="M6 9l6 6 6-6" />
-    </Svg>
-  );
-}
-
-export function CheckIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M20 6L9 17l-5-5" />
-    </Svg>
-  );
-}
-
-export function UserIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1" />
-    </Svg>
-  );
-}
-
-export function SparkleIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
-    </Svg>
-  );
-}
-
-export function StarIcon({ size = 16, ...props }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -93,7 +49,7 @@ export function HeartIcon({ filled = false, size = 20, ...props }: IconProps & {
       viewBox="0 0 24 24"
       fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -104,42 +60,44 @@ export function HeartIcon({ filled = false, size = 20, ...props }: IconProps & {
   );
 }
 
-// --- Product-type icons for the placeholder tile ---------------------------
-
-interface TypeIconDef {
-  test: RegExp;
-  paths: ReactNode;
+/** Image glyph (used for typeahead thumbnails without a photo). */
+export function ImageIcon({ size = 26, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.5" cy="9.5" r="1.6" fill="currentColor" />
+      <path d="M4 17l4.5-4.5 3.5 3.5 3-3 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
-const TYPE_ICONS: TypeIconDef[] = [
-  { test: /lamp|light|lantern|sconce|pendant|chandelier/, paths: <path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z" /> },
-  { test: /chair|stool|bench|sofa|ottoman|seat/, paths: <path d="M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M5 11a2 2 0 0 1 2 2v3h10v-3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM6 19v2M18 19v2" /> },
-  { test: /table|sideboard|desk|shelf|unit|cabinet|dresser|console/, paths: <path d="M3 9h18M5 9v11M19 9v11M4 9l2-4h12l2 4" /> },
-  {
-    test: /print|poster|canvas|triptych|hanging|framed|mirror|art/,
-    paths: (
-      <>
-        <rect x="4" y="4" width="16" height="16" rx="1" />
-        <path d="M4 15l4-4 3 3 4-5 5 6" />
-        <circle cx="9" cy="9" r="1.2" />
-      </>
-    ),
-  },
-  { test: /planter|vase|pot|watering|garden/, paths: <path d="M12 22V11M12 11c0-3-2-5-5-5 0 3 2 5 5 5zM12 13c0-3 2-6 6-6 0 3-2 6-6 6zM8 22h8" /> },
-  { test: /rug|blanket|throw|towel|runner|cover|cushion|curtain|mat/, paths: <path d="M4 6h16v4H4zM4 10l3 10M20 10l-3 10M7 20h10" /> },
-  { test: /bowl|dish|plate|platter|tray|carafe|tumbler|mug|cup|canister|jar|bottle/, paths: <path d="M6 8h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8zM8 8V6a4 4 0 0 1 8 0v2" /> },
-  { test: /book/, paths: <path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2V4zM7 20a2 2 0 0 0-2 2" /> },
-  { test: /candle/, paths: <path d="M9 10h6v10H9zM12 10V6M12 3c1.2 1 2 2 0 3.5C10 5 10.8 4 12 3z" /> },
-  { test: /crate|bin|basket|box|rack|organizer|holder|hook|can|caddy/, paths: <path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" /> },
-];
-
-const DEFAULT_TYPE_PATHS = <path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />;
-
-export function ProductTypeIcon({ type, size = 34, ...props }: IconProps & { type: string }) {
-  const match = TYPE_ICONS.find((icon) => icon.test.test(type));
+/** Image-with-slash glyph for the "no image" card fallback. */
+export function NoImageIcon({ size = 30, ...props }: IconProps) {
   return (
-    <Svg size={size} strokeWidth={1.5} {...props}>
-      {match ? match.paths : DEFAULT_TYPE_PATHS}
-    </Svg>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+      <path d="M4.5 17l4-4 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const STAR_PATH = 'M12 2.6l2.7 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.9 6.3 19.7l1.4-6.3L2.9 9.1l6.4-.6z';
+
+/** A single star; `fill` (0..1) clips a partial overlay for fractional ratings. */
+export function StarIcon({ size = 13, fill = 1 }: { size?: number; fill?: number }) {
+  const clamped = Math.max(0, Math.min(1, fill));
+  return (
+    <span style={{ position: 'relative', width: size, height: size, display: 'inline-block' }} aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block' }} className="fill-star-empty">
+        <path d={STAR_PATH} />
+      </svg>
+      <span style={{ position: 'absolute', top: 0, left: 0, height: size, width: `${clamped * 100}%`, overflow: 'hidden' }}>
+        <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block' }} className="fill-star">
+          <path d={STAR_PATH} />
+        </svg>
+      </span>
+    </span>
   );
 }
