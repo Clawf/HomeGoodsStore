@@ -1,26 +1,141 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — "Maison", an Addit-inspired look: crisp white surfaces, a
+ * single confident teal accent, cool-gray lines, generous calm. Declared in
+ * @theme so they become first-class Tailwind utilities (bg-accent, text-ink,
+ * border-line, rounded-card, shadow-lift, …).
+ */
+@theme {
+  --color-bg: #ffffff;
+  --color-surface: #f7f9fb;
+  --color-surface-2: #eef1f6;
+  --color-ink: #16191f;
+  --color-muted: #58616e;
+  --color-faint: #97a0ac;
+  --color-line: #e8eaef;
+  --color-line-strong: #d7dbe2;
+
+  --color-accent: #0f9d95;
+  --color-accent-hover: #0b827b;
+  --color-accent-ink: #0a6a64;
+  --color-accent-soft: #e6f5f3;
+
+  --color-star: #f4a627;
+  --color-success: #16a34a;
+  --color-success-soft: #e7f6ec;
+
+  --color-mark: #fdeac6;
+  --color-mark-ink: #7a5712;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1rem;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-lift: 0 14px 34px -14px rgba(16, 24, 40, 0.22), 0 6px 14px -8px rgba(16, 24, 40, 0.12);
+  --shadow-pop: 0 12px 40px -8px rgba(16, 24, 40, 0.18);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  /* The generated template hardcodes Arial here — wire it to the loaded font. */
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+/* Marked search terms in results. */
+mark {
+  background: var(--color-mark);
+  color: var(--color-mark-ink);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* Horizontal rails without a visible scrollbar. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A designed focus ring for keyboard users only. */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-accent);
+  border-radius: 0.65rem;
+}
+
+/* Entrance + loading motion. */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fade-in 0.3s ease both;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
