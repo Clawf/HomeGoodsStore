@@ -1,5 +1,10 @@
 # Home Goods Store — discovery
 
+> Built as a hiring task. The brief put search first, graceful handling of messy data
+> second, and a clean UI third — and said to open the data and get a feel for what
+> it's really like. That instruction shaped everything: I led with what I found in the
+> data and the decisions it drove.
+
 A product‑discovery page for a ~4,000‑item home‑goods catalog. The brief put
 search first, graceful handling of deliberately‑messy data second, and a clean,
 premium UI third — so that's the order I optimized for.
